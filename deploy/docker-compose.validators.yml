@@ -1,0 +1,65 @@
+# Multi-Container Vektor Validator Cluster (6 Independent Processes)
+#
+# Run locally on one Docker host across 6 isolated containers:
+#   npm run build
+#   docker compose -f deploy/docker-compose.validators.yml up -d
+#
+# For separate physical cloud VMs over the public internet behind Caddy TLS/QUIC,
+# use deploy/docker-compose.host.yml + deploy/Caddyfile on each VM.
+
+services:
+  val-helix:
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    command: node dist/validatorDaemon.js --id val-helix --port 4101 --data-dir /data --peers val-nordic=ws://val-nordic:4102/p2p,val-aether=ws://val-aether:4103/p2p,val-zurich=ws://val-zurich:4104/p2p,val-tokyo=ws://val-tokyo:4105/p2p,val-singapore=ws://val-singapore:4106/p2p
+    ports: ["4101:4101"]
+    volumes: ["../dist:/app/dist:ro", "val-helix-data:/data"]
+
+  val-nordic:
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    command: node dist/validatorDaemon.js --id val-nordic --port 4102 --data-dir /data --peers val-helix=ws://val-helix:4101/p2p,val-aether=ws://val-aether:4103/p2p,val-zurich=ws://val-zurich:4104/p2p,val-tokyo=ws://val-tokyo:4105/p2p,val-singapore=ws://val-singapore:4106/p2p
+    ports: ["4102:4102"]
+    volumes: ["../dist:/app/dist:ro", "val-nordic-data:/data"]
+
+  val-aether:
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    command: node dist/validatorDaemon.js --id val-aether --port 4103 --data-dir /data --peers val-helix=ws://val-helix:4101/p2p,val-nordic=ws://val-nordic:4102/p2p,val-zurich=ws://val-zurich:4104/p2p,val-tokyo=ws://val-tokyo:4105/p2p,val-singapore=ws://val-singapore:4106/p2p
+    ports: ["4103:4103"]
+    volumes: ["../dist:/app/dist:ro", "val-aether-data:/data"]
+
+  val-zurich:
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    command: node dist/validatorDaemon.js --id val-zurich --port 4104 --data-dir /data --peers val-helix=ws://val-helix:4101/p2p,val-nordic=ws://val-nordic:4102/p2p,val-aether=ws://val-aether:4103/p2p,val-tokyo=ws://val-tokyo:4105/p2p,val-singapore=ws://val-singapore:4106/p2p
+    ports: ["4104:4104"]
+    volumes: ["../dist:/app/dist:ro", "val-zurich-data:/data"]
+
+  val-tokyo:
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    command: node dist/validatorDaemon.js --id val-tokyo --port 4105 --data-dir /data --peers val-helix=ws://val-helix:4101/p2p,val-nordic=ws://val-nordic:4102/p2p,val-aether=ws://val-aether:4103/p2p,val-zurich=ws://val-zurich:4104/p2p,val-singapore=ws://val-singapore:4106/p2p
+    ports: ["4105:4105"]
+    volumes: ["../dist:/app/dist:ro", "val-tokyo-data:/data"]
+
+  val-singapore:
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    command: node dist/validatorDaemon.js --id val-singapore --port 4106 --data-dir /data --peers val-helix=ws://val-helix:4101/p2p,val-nordic=ws://val-nordic:4102/p2p,val-aether=ws://val-aether:4103/p2p,val-zurich=ws://val-zurich:4104/p2p,val-tokyo=ws://val-tokyo:4105/p2p
+    ports: ["4106:4106"]
+    volumes: ["../dist:/app/dist:ro", "val-singapore-data:/data"]
+
+volumes:
+  val-helix-data:
+  val-nordic-data:
+  val-aether-data:
+  val-zurich-data:
+  val-tokyo-data:
+  val-singapore-data:

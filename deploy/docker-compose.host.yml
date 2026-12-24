@@ -1,0 +1,43 @@
+# Single-VM Production Validator + Caddy TLS / HTTP3 (QUIC) Proxy
+#
+# Builds validatorDaemon.js inside Docker directly from your cloned repo (no host Node.js needed).
+# Run on EACH of the 6 physical cloud VMs:
+#   docker compose -f deploy/docker-compose.host.yml --env-file deploy/.env.host up -d --build
+
+services:
+  validator:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.validator
+    restart: unless-stopped
+    environment:
+      VEKTOR_NODE_ID: ${VEKTOR_NODE_ID:?Set VEKTOR_NODE_ID}
+      VEKTOR_NODE_HOST: 0.0.0.0
+      VEKTOR_NODE_PORT: ${VEKTOR_NODE_PORT:-4101}
+      VEKTOR_DATA_DIR: /data
+      VEKTOR_PEER_URLS: ${VEKTOR_PEER_URLS:?Set VEKTOR_PEER_URLS}
+    command: node dist/validatorDaemon.js
+    volumes:
+      - validator-data:/data
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - validator
+    environment:
+      VEKTOR_PUBLIC_DOMAIN: ${VEKTOR_PUBLIC_DOMAIN:?Set VEKTOR_PUBLIC_DOMAIN}
+      VEKTOR_UPSTREAM: validator:${VEKTOR_NODE_PORT:-4101}
+    ports:
+      - "80:80"
+      - "443:443/tcp"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  validator-data:
+  caddy-data:
+  caddy-config:

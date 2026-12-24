@@ -1,0 +1,21 @@
+[Unit]
+Description=Vektor Protocol Validator Daemon (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vektor
+Group=vektor
+WorkingDirectory=/opt/vektor
+EnvironmentFile=/etc/vektor/%i.env
+ExecStart=/usr/bin/node /opt/vektor/dist/validatorDaemon.js --host 127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/vektor/%i
+
+[Install]
+WantedBy=multi-user.target

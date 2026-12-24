@@ -1,0 +1,6 @@
+{
+  "name": "Vektor Protocol",
+  "description": "A next-generation parallel BlockDAG blockchain, native VKT cryptocurrency, MEV-resistant batch clearing DeFi exchange, and on-chain governance workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

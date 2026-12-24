@@ -1,0 +1,18 @@
+{
+  # Enable HTTP/1.1, HTTP/2, and HTTP/3 (QUIC over UDP 443)
+  servers :443 {
+    protocols h1 h2 h3
+  }
+}
+
+{$VEKTOR_PUBLIC_DOMAIN} {
+  encode zstd gzip
+
+  @p2p path /p2p
+  reverse_proxy @p2p {$VEKTOR_UPSTREAM:validator:4101}
+
+  @health path /healthz
+  reverse_proxy @health {$VEKTOR_UPSTREAM:validator:4101}
+
+  respond 404
+}
